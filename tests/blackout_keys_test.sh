@@ -1,5 +1,5 @@
 #!/bin/sh
-# Blackout on SK2 held and Mark here on SK2 pressed, and saved key values that must stay put. Needs build/sim.
+# Blackout on SK2 held, and saved key values that must stay put. Needs build/sim.
 sim=${SIM:-build/sim}; fails=0; n=0
 tmp=${TMPDIR:-/tmp}/blackout_keys.$$
 mkdir -p "$tmp"
@@ -17,7 +17,6 @@ say() { SIM_FLASH=/nonexistent SIM_POKE="${2:-}" $sim "$1" "$tmp/s.rgb565" | tr 
 dump() { export SIM_DUMP="$2"; SIM_FLASH=/nonexistent SIM_POKE="$3" $sim "$1" "$tmp/s.rgb565" | tr '\n' ' ' | sed 's/ $//'; unset SIM_DUMP; }
 check() { n=$((n+1)); if [ "$2" = "$3" ]; then echo "ok   $1"; else echo "FAIL $1: got $2, want $3"; fails=$((fails+1)); fi; }
 B="v0=0,x254=3,x221=18"		# SK2 hold: Blackout
-M="v0=0,x254=3,x206=7"		# SK2 key: Mark here
 H="hold:sk2 t:300"
 light=$(shot 'theme:3' "$B")
 dark=$(shot "theme:3 $H" "$B")
@@ -38,9 +37,6 @@ CALL="myid:2321234 open:226 t:100 2 t:20 3 t:20 2 t:20 9 t:20 9 t:20 9 t:20 9 t:
 check "in a call: home, the call goes on, then the radio is put back" "$(say "$CALL $H scr callst hz t:60000 callst scr hz" "$B")" "0|1|441000000|0|0|146520000|"
 check "Settings > Display & sound doesn't have it" "$(say "open:998 down down down ok up ok t:300 scr lock" "$B")" "2|0|"
 check "Quick settings doesn't have it" "$(say "$H t:300 ok t:300 lock" "v0=0,x254=3,x221=16")" "0|"
-check "SK2 pressed, no fix: nothing saved" "$(say 'sk2 wpn' "$M")" "0|"
-check "SK2 pressed: a waypoint at the GPS position" "$(say 'gps sk2 wpn' "$M")" "1|Mark 1|"
-check "with SK2 hold set too" "$(say 'gps tap:sk2 wpn' "$M,x221=18")" "1|Mark 1|"
 check "PTT B stays 17 on SK1 hold and SK2 hold" "$(dump 't:20' x220,x221 'v0=0,x254=3,x220=17,x221=17')" "x220=17 x221=17"
 echo "$n checks, $fails failed"
 [ "$fails" -eq 0 ]

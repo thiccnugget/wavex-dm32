@@ -23,7 +23,6 @@
 #include "../src/ysf.h"
 #include "../src/dpmr.h"
 #include "../src/aprs.h"
-#include "../src/waypts.h"
 void gps_power(int on) { (void)on; }
 void gps_poll(void) {}
 
@@ -400,7 +399,6 @@ int main(int argc, char **argv)
 			if (!strcmp(t, "PTT")) { ui_ptt(1); continue; }
 			if (!strcmp(t, "blackout")) { void blackout_ui(void); blackout_ui(); continue; }
 			if (!strcmp(t, "scr")) { int ui_screen_current(void); printf("%d|", ui_screen_current()); continue; }	// tests: the screen (0 home)
-			if (!strcmp(t, "wpn")) { printf("%d|", waypts_count()); if (waypts_count()) printf("%s|", waypts_get(0)->name); continue; }
 			if (!strcmp(t, "rvab")) { printf("%d %s %u %d sq%d / %s %u %d t%u|", rv.dual, rv.name, (unsigned)rv.hz, rv.mode, rv.sq, rv.b_name, (unsigned)rv.b_hz, rv.b_mode, (unsigned)rv.b_tone); continue; }	// tests: dual watch and the two sides
 			if (!strcmp(t, "rfhz")) { printf("%u %d %d|", (unsigned)rf.hz, rv.mode, rv.tx); continue; }	// tests: the receiver's frequency, the mode, transmitting
 			if (!strncmp(t, "set:", 4)) { void ui_demo_setting(int, int); const char *c = strchr(t, ','); ui_demo_setting(atoi(t + 4), c ? atoi(c + 1) : 0); continue; }	// tests: a Settings row (number, value)
