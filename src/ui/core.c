@@ -60,6 +60,7 @@
 #include "settings.h"
 #include "p25.h"
 #include "board.h"
+#include "blackout.h"
 #include "p25tx.h"
 #include "nxdn.h"
 #include "ysf.h"
@@ -255,9 +256,10 @@ void ui_reapply(void) { analog_apply(); ui_crypt_apply(); }
 // code the right way up (D023I = D047N): "own", the channel's code, is tried first so the answer is in its terms.
 // Returns the code (octal digits as a number, 0 none), *inv = inverted
 static int light_home;
+void blackout_ui(void);
 
 // ---- key actions (Settings > Keys): what SK1, and SK1 / SK2 / P1 / P2 held, do ----
-static void key_action(int a)
+static void key_action(int a, int holdb)
 {
 	switch (a) {
 	case 1: fm_button(); return;
@@ -282,6 +284,16 @@ static void key_action(int a)
 	case 15: open_app(A_FIND); return;
 	case 16: quick_open(); return;	// (PR #153)
 	}
+	if (holdb ? a == ACT_BLACKOUT_HOLD : a == ACT_BLACKOUT) { blackout_ui(); return; }
+	if (holdb ? a == ACT_MARK_HOLD : a == ACT_MARK) mark_here();
+}
+void blackout_ui(void)
+{
+	blackout_toggle();
+	settings_apply(SET_THEME);
+	backlight(1);
+	ui_redraw();
+	ui_toast(blackout_on() ? "Blackout on" : "Blackout off");
 }
 static int pend_key, pend_fired, k11_bypass;
 static uint32_t pend_ms;
@@ -303,7 +315,7 @@ static int keys11_key(int k)		// 1: this key is handled (or waits to see whether
 	// another zone in channel mode to go to: that zone (zone to zone without stepping through every channel). The
 	// press then acts when the key is let go; with nothing to hold for it acts at once, as before
 	if (k == K_SK1 && ls >= 0 && screen == S_HOME && (radio_is_vfo() || radio_zone_ch_other()) && !ui_setting(SET_SK1K)->v && !home_entry.frequency[0] && !home_entry.channel[0]) { pend_key = k; pend_fired = 0; pend_ms = 0; return 1; }
-	if (k == K_SK1 && ui_setting(SET_SK1K)->v && screen == S_HOME) { key_action(ui_setting(SET_SK1K)->v); return 1; }
+	if (k == K_SK1 && ui_setting(SET_SK1K)->v && screen == S_HOME) { key_action(ui_setting(SET_SK1K)->v, 0); return 1; }
 	return 0;
 }
 static void pttb_begin(void);
@@ -316,7 +328,7 @@ static void keys11_tick(uint32_t ms)
 		if (pend_ms >= 700 && !pend_fired) {
 			int ls = long_setting(pend_key); pend_fired = 1;
 			if ((pend_key == K_SK1 || pend_key == K_SK2) && ls >= 0 && ui_setting(ls)->v == ACT_PTTB) pttb_begin();	// (PR #204)
-			else if (ls >= 0 && ui_setting(ls)->v) key_action(ui_setting(ls)->v);
+			else if (ls >= 0 && ui_setting(ls)->v) key_action(ui_setting(ls)->v, ls == SET_SK1L || ls == SET_SK2L);
 			else if (pend_key == K_SK1 && screen == S_HOME && radio_is_vfo()) { if (rv.scan) radio_scan(0); to_channels(); home_draw(); if (!radio_is_vfo()) ch_note(); }	// 1.3
 			else if (pend_key == K_SK1 && screen == S_HOME && radio_zone_ch_jump()) { home_draw(); ch_note(); }
 		}
@@ -330,7 +342,7 @@ static void keys11_tick(uint32_t ms)
 	}
 	// 1.1.2: a quick SK1 press does the "SK1 key" action when one is set, also with an "SK1 hold" action (it fell back
 	// to the default job then, whatever SK1 key said)
-	if (k == K_SK1 && ui_setting(SET_SK1K)->v && screen == S_HOME) { key_action(ui_setting(SET_SK1K)->v); return; }
+	if (k == K_SK1 && ui_setting(SET_SK1K)->v && screen == S_HOME) { key_action(ui_setting(SET_SK1K)->v, 0); return; }
 	k11_bypass = 1; ui_key2(k); k11_bypass = 0;	// let go quickly: the key's normal job
 }
 

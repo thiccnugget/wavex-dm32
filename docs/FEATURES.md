@@ -4,6 +4,8 @@
 
 
 ## 1.8
+- [b] Blackout: one action turns the screen black and red, the light to the minimum, the keypad light and LEDs off, and local sounds and the roger tone off. Received voice stays. Saved settings are not changed, and a power cycle returns to them.
+- [b] Mark here: a key saves a waypoint at the GPS position. With no fix it says so and saves nothing.
 - [x] What people reported on 1.7 is fixed (#241): DMR channels no longer turn into TG 0 or "-", dual watch doesn't hang on a busy side B or miss the start of calls, leaving APRS or the Pager puts you back on your channel, and sides A and B each keep their own squelch. A clock you type is kept with the radio off.
 - [x] The radio doesn't transmit by itself on DMR: the APRS app's emergency beeps and open microphone, the Morse app's CW beacon, fox and ARTS could key up a DMR talk group. They now work on FM only. The emergency position still goes out over DMR, once a minute. Share GPS follows your own voice only, and timed positions over DMR are at least a minute apart.
 - [x] M17 voice is clear: no robotic sound behind the voice, and the speaker shuts when an M17 or D-STAR call ends (it could stay open).
@@ -159,7 +161,7 @@
 ## 1.1
 - [b] Your own zones stored on the radio: up to 128 zones and 4,000 channels (FM, DMR, NXDN, P25, YSF, M17, D-STAR); edit, add, delete and move on the radio; a new zone with # in Zones; the website's editor (CHIRP/CSV import) at wavexradio.com/dm32/zones
 - [b] Find any channel by name across every zone (Tools, or 1 in a channel list); priority channel (7); scan all zones
-- [b] Settings > Keys: SK1 short, and SK1 / SK2 / P1 / P2 held, set to an app or action
+- [b] Settings > Keys: SK1 short, and SK1 / SK2 / P1 / P2 held, set to an app or action, including Blackout and Mark here
 - [b] Any repeater offset: +-600k, 1.6M, 3M, 5M, 7.6M, 12M, or a custom one you type; any DMR talk group (Settings > Talkgroup = Custom, or type it in the Call app and press Group)
 - [b] GPS track logger with GPX export on the website; NOAA 1050 Hz weather alert watch; satellite pass alarm; sleep timer
 - [b] Talker alias send (your call sign); battery saver; watchdog (off by default) and crash log in Radio check

@@ -21,12 +21,13 @@
 #include "route.h"
 #include "settings.h"
 #include "version.h"
+#include "blackout.h"
 
 #define VERSION WAVEX_VERSION
 
 #define QGRP 11		// Quick settings (remko janse, PR #153; a key action, SK2 held on a new radio): the channel's own rows first
 #define QGRP2 12	// its "More settings": GPS, cable, power ... (the same for every mode)
-enum { QV_TG = 200, QV_TS, QV_CC, QV_RPT, QV_MORE };	// rows that are not Settings rows (the channel's talk group, for now ...)
+enum { QV_TG = 200, QV_TS, QV_CC, QV_RPT, QV_MORE, QV_BLACKOUT };	// rows that are not Settings rows (the channel's talk group, for now ...)
 static struct {
 	int group, group_top, selected, top;
 	int previous_group, previous_row, previous_top;
@@ -45,7 +46,7 @@ static const char *const grp_name[] = { "Channel", "FM", "DMR & digital", "Displ
 	"CTCSS", "DCS", "Quick settings", "More settings" };	// 1.2.1: the last two are pages opened from the FM group, not groups of the first page
 static const uint8_t grp_icon[] = { IC_RADIO, IC_FM, IC_P25, IC_WEATHER, IC_TOOLS, IC_GPS, IC_RADIO, IC_ZONES, IC_RADIO };
 static const color_t grp_color[] = { C_BLUE, C_PINK, C_PURPLE, C_ORANGE, C_RED, C_GREEN, C_TEAL, C_TEAL, C_GRAY };
-static const int8_t grp_rows[][18] = {
+static const int16_t grp_rows[][18] = {	// QV_ rows are 200 and up, so this cannot be int8
 	{ SET_MODE, SET_SQ, SET_STEP, SET_BW, SET_OFFS, SET_AUTOOFS, SET_POWER, SET_HIPOW, SET_TOT, SET_BUSY, -1 },
 #ifdef WAVEX_VOX
 	{ SET_CTCSSM, SET_DCSM, SET_ROGER, SET_ROGLVL, SET_MIC, SET_FMRXG, SET_VOX, SET_MDC, SET_DTMFLEAD, SET_DECODE, -1 },
@@ -53,7 +54,7 @@ static const int8_t grp_rows[][18] = {
 	{ SET_CTCSSM, SET_DCSM, SET_ROGER, SET_ROGLVL, SET_MIC, SET_FMRXG, SET_MDC, SET_DTMFLEAD, SET_DECODE, -1 },	// 1.7: Decoders here (DTMF, MDC-1200, Morse: FM)
 #endif
 	{ SET_CC, SET_TS, SET_TG, SET_TRUNK, SET_ROAM, SET_ROAMLVL, SET_ROAMT, SET_PERMIT, SET_MICD, SET_DLEVEL, SET_DRXG, SET_CALLCH, SET_SHAREPOS, SET_TALIAS, SET_DREPLY, SET_TXTFMT, -1 },
-	{ SET_THEME, SET_BRIGHT, SET_LIGHT, SET_DIM, SET_LED, SET_HOURS, SET_TZ, SET_BOOTSND, SET_ENDBEEP, SET_BEEPLVL, SET_PAGERMODE, SET_PAGEALERT, SET_ZCARD, -1 },
+	{ SET_THEME, SET_BRIGHT, SET_LIGHT, SET_DIM, SET_LED, SET_HOURS, SET_TZ, SET_BOOTSND, SET_ENDBEEP, SET_BEEPLVL, SET_PAGERMODE, SET_PAGEALERT, SET_ZCARD, QV_BLACKOUT, -1 },
 	{ SET_AUTOLOCK, SET_PIN, SET_APO, SET_SLEEP, SET_SAVER, SET_WDOG, SET_LATCH, SET_BTRIM, -1 },
 	{ SET_SCANRES, SET_SCANALL, SET_PRIOW, SET_SCANBOOT, SET_WXALERT, SET_TRACK, SET_SATALARM, SET_WIDERX, SET_TRIM, SET_GPS, SET_TEXTBG, SET_PORT, SET_KISSF, -1 },
 	{ SET_SK1K, SET_SK2, SET_SK1L, SET_SK2L, SET_P1L, SET_P2L, -1 },
@@ -62,7 +63,7 @@ static const int8_t grp_rows[][18] = {
 	{ SET_RTONE, SET_TONE, -1 },		// [NGRP]: the CTCSS page
 	{ SET_RDCS, SET_DCS, -1 },		// [NGRP + 1]: the DCS page
 	{ -1 },					// [QGRP]: Quick settings (settings_view.quick_rows: made when it opens, PR #153)
-	{ SET_GPS, SET_PORT, SET_POWER, SET_BW, SET_LIGHT, SET_APO, SET_BRIGHT, -1 },	// [QGRP2]: More settings
+	{ QV_BLACKOUT, SET_GPS, SET_PORT, SET_POWER, SET_BW, SET_LIGHT, SET_APO, SET_BRIGHT, -1 },	// [QGRP2]: More settings
 };
 #define NGRP 9
 // settings_view.group -1: the group list; else the open group (settings_view.group_top: where the list was)
@@ -82,6 +83,7 @@ static const char *qv_text(int id, const char **val, int *icon, color_t *col)
 	case QV_TS: put_s(b, rv.ts == 2 ? "TS 2" : "TS 1"); return "Timeslot";
 	case QV_CC: *col = C_TEAL; put_u(b, rv.cc, 1, ' '); return "Color code";
 	case QV_RPT: *col = C_ORANGE; *val = rpt[radio_repeater_mode_get() % 3]; return "Repeater";
+	case QV_BLACKOUT: *icon = IC_WEATHER; *col = C_RED; *val = blackout_on() ? "On" : "Off"; return "Blackout";
 	}
 	*icon = IC_TOOLS; *col = C_GRAY; return "More settings";
 }
@@ -107,6 +109,7 @@ static void qv_key(int id, int k)	// P1 / P2 / OK change it, # puts back what th
 	case QV_TS: if (k == K_HASH) radio_quick_clear(); else radio_quick_tscc(rv.ts == 2 ? 1 : 2, rv.cc); break;
 	case QV_CC: if (k == K_HASH) radio_quick_clear(); else radio_quick_tscc(rv.ts, (rv.cc + dir + 16) % 16); break;
 	case QV_RPT: radio_repeater_mode(k == K_HASH ? 0 : (radio_repeater_mode_get() + dir + 3) % 3); break;
+	case QV_BLACKOUT: if (k != K_HASH) blackout_ui(); else if (blackout_on()) blackout_ui(); return;
 	default:	// More settings
 		if (k == K_HASH) return;
 		settings_view.quick_more_row = settings_view.selected; settings_view.quick_more_top = settings_view.top; settings_view.group = QGRP2; settings_view.selected = settings_view.top = 0; settings_draw(); return;
@@ -383,6 +386,7 @@ void quick_open(void)
 	if (rv.mode == 1) { settings_view.quick_rows[settings_view.quick_count++] = v ? SET_TG : QV_TG; settings_view.quick_rows[settings_view.quick_count++] = v ? SET_TS : QV_TS; settings_view.quick_rows[settings_view.quick_count++] = v ? SET_CC : QV_CC; }
 	else if (!v && chm_has_tg(d)) settings_view.quick_rows[settings_view.quick_count++] = QV_TG;
 	else if (rv.mode == 0 && (radio_repeater_mode_get() || radio_tx_hz() != rv.hz)) settings_view.quick_rows[settings_view.quick_count++] = QV_RPT;
+	if (settings_view.quick_count && settings_view.quick_count < 7) settings_view.quick_rows[settings_view.quick_count++] = QV_BLACKOUT;
 	if (settings_view.quick_count) settings_view.quick_rows[settings_view.quick_count++] = QV_MORE;
 	settings_view.group = settings_view.quick_count ? QGRP : QGRP2; settings_view.previous_group = -1; settings_view.selected = settings_view.top = 0; ui_open_settings();
 }

@@ -30,7 +30,8 @@ Where to find what is new. The rest of this guide has the details.
 - **Hear**: Every call, or My calls (your ID, your talk group, or one on the channel's RX list). A call the channel keeps quiet shows **MUTED** in grey on the home card, and why (DG-ID, NAC, RAN, CC, CAN, or not for this channel).
 - **CONTACTS**: a page for each mode (<kbd>P1</kbd> <kbd>P2</kbd>): DMR contacts, P25 and NXDN talk groups, dPMR contacts, YSF rooms, FM IDs and **RX lists**. Each starts with that mode's settings (your IDs). DMR contacts: <kbd>OK</kbd> use, <kbd>0</kbd> text, <kbd>&#35;</kbd> edit, <kbd>&#42;</kbd> twice delete; the CPS's **PC talk groups** and **Last heard** are at the top. RX lists: <kbd>OK</kbd> opens one (an empty one starts a new list), then <kbd>&#35;</kbd> adds a talk group, <kbd>&#42;</kbd> twice takes one out, <kbd>0</kbd> names it.
 - **dPMR** and **YSF VW** transmit with PTT. A YSF channel's Voice row picks DN or VW; CONTACTS \> YSF settings \> Voice sent is the radio's own.
-- **Quick settings**: put it on a key in Settings \> Keys (a new install has it on SK2 held). On a DMR channel: its talk group, slot and color code first, then more settings.
+- **Quick settings**: put it on a key in Settings \> Keys (a new install has it on SK2 held). On a DMR channel: its talk group, slot and color code first, then more settings. Blackout is on that list and in Settings \> Display & sound. It is not saved: after a power cycle the radio is back to the saved theme, light, LEDs and sounds.
+- **Blackout**: the screen goes black and red, the light drops to the minimum, the keypad light and both LEDs go off, and local beeps, the end beep and the roger tone stop. Received voice stays. The same key turns it off and puts the saved settings back. It can be switched while receiving or transmitting.
 - **DIGITAL \> Reflectors**: This channel links the channel's own reflector or room. On DMR: DMR+ reflectors and the Gateway prefix.
 - **MESSAGES \> Chats**: DMR texts as conversations, one for each person or talk group. **TOOLS \> Waypoints**: up to 20 named places, with distance, bearing and GO TO. **IMAGES** (apps, page 3, where SSTV was): SSTV and SSDV.
 - **CLOCK**: the radio's own clock keeps the time while it is off. <kbd>Up</kbd> shows the GPS time beside the radio's clock; <kbd>OK</kbd> sets the radio's clock from the GPS.
@@ -65,7 +66,7 @@ The numbers on the photo match the table. "Press" is a short press on the home s
 
 While you transmit: <kbd>SK1</kbd> sends a 1750 Hz burst (repeater access), and on FM <kbd>0</kbd>-<kbd>9</kbd>, <kbd>&#42;</kbd> and <kbd>&#35;</kbd> send DTMF tones.
 
-**Settings \> Keys** can change what a press of SK1 and SK2 does, and give SK1, SK2, P1 and P2 a job when held (0.7 s): FM radio, Flashlight, Monitor, Scan, Call app, S-meter, VFO / channel, Next zone, TX power, Key lock, Dual watch, Text app, GPS, Weather, Find channel or Quick settings; SK1 hold and SK2 hold also have PTT B (talk on side B). P1 and P2 holds work on the home screen only.
+**Settings \> Keys** can change what a press of SK1 does, and give SK1, SK2, P1 and P2 a job when held (0.7 s): FM radio, Flashlight, Monitor, Scan, Call app, S-meter, VFO / channel, Next zone, TX power, Key lock, Dual watch, Text app, GPS, Weather, Find channel, Quick settings, Blackout or Mark here. SK1 hold and SK2 hold also have PTT B (talk on side B); Blackout and Mark here come after it. SK2 press keeps its own shorter list. P1 and P2 holds work on the home screen only.
 
 <a id="home"></a>
 
@@ -507,7 +508,7 @@ A few small games.
 - **Reverse**, **Talkaround**: <kbd>OK</kbd> turns them on or off on a repeater channel ("No repeater split here" otherwise).
 - **Morse**: type a message; <kbd>OK</kbd> plays it here, <kbd>&#35;</kbd> sends it on the air (FM). <kbd>Down</kbd>: the CW beacon, the fox and ARTS (all Off until you set them). All of it is for FM channels in the amateur bands.
 - **S-meter**: a needle. <kbd>OK</kbd>: reset the peak. <kbd>&#35;</kbd>: antenna check (save antenna A, then swap).
-- **Waypoints**: up to 20 named places, each with its distance and bearing: add one where you are (with a GPS fix) or type its position. <kbd>OK</kbd> opens one, <kbd>&#35;</kbd> starts GO TO with the compass, <kbd>0</kbd> renames, <kbd>&#42;</kbd> twice deletes. 1.6's three places come over as Point 1 to 3.
+- **Waypoints**: up to 20 named places, each with its distance and bearing: add one where you are (with a GPS fix) or type its position. <kbd>OK</kbd> opens one, <kbd>&#35;</kbd> starts GO TO with the compass, <kbd>0</kbd> renames, <kbd>&#42;</kbd> twice deletes. 1.6's three places come over as Point 1 to 3. A key set to Mark here saves a waypoint where you are, with no menu.
 - **DTMF dialer**: type digits, <kbd>OK</kbd> sends them on the air (FM).
 - **Network**: the radio on your computer's network over the cable ([Network](https://wavexradio.com/dm32/network)).
 - **GPS track**: the track as a GPX file over the cable (Settings \> Scan & more \> GPS track sets how often).
@@ -600,7 +601,7 @@ DMR texts while the radio is in DMR; otherwise texts with WaveX UV-32 and AR-5RM
 | Channel | Mode (FM, DMR, NXDN, P25, NXDN96, dPMR (RX), YSF, M17, D-STAR, SSB (RX), AM (RX)), Squelch, Step (2.5k to 25k), Width (Narrow, Wide), Offset, ARS (the repeater offset from your region's band plan), TX power, High power (Full, 5 W), TX limit, Busy lock. |
 | FM | CTCSS and DCS (pages with Receive and Transmit), Roger (Off, On, Long, Low, Melody), Roger level (High, Mid, Low), Mic TX (0-7), RX gain (-6 to +6 dB), MDC ID (Off, Start, End, Both), DTMF lead-in. |
 | DMR & digital | Color code, Timeslot, Talkgroup, Trunking (Off, All calls, My group), Roaming (Off, On, Keep TG), Roam below, Roam after, Talk tone, Mic TX (As FM or 0-7), RX AGC (Off, Auto), RX gain, Decoders (DTMF, MDC, Morse on FM), Call freq (the CALL app's channel), Share GPS (your position after you talk on DMR, at most every 2 minutes), Send alias, DMR replies (On, Off), Text format (Standard, ETSI, Motorola). |
-| Display & sound | Theme (with Outdoor), Brightness, Beep level (Mid, Low, High), Backlight, When idle (Dim, Dim + signal, Dark), LED (Off, RX / TX, RX/TX + blink, All), Clock (12 h, 24 h), Time zone (<kbd>&#35;</kbd>: the UTC offset), Start-up sound, End beep, Pager mode (POCSAG + FLEX, POCSAG only, FLEX only), Page alert, Zone name. |
+| Display & sound | Theme (with Outdoor), Brightness, Beep level (Mid, Low, High), Backlight, When idle (Dim, Dim + signal, Dark), LED (Off, RX / TX, RX/TX + blink, All), Clock (12 h, 24 h), Time zone (<kbd>&#35;</kbd>: the UTC offset), Start-up sound, End beep, Pager mode (POCSAG + FLEX, POCSAG only, FLEX only), Page alert, Zone name, Blackout. |
 | Lock & power | Auto lock, Power-on PIN (four digits asked at power-on), Auto off, Sleep timer, Battery saver, Watchdog, PTT latch, Battery trim. |
 | Scan & more | Resume (Carrier, 5 s, Stop), Scan (This zone, My zones, All zones), Priority ch., Scan at start, Weather alert, GPS track, Pass alarm, Wide receive (to 1300 MHz, receive only), Freq trim (-5.0 to +5.0 ppm in 0.1 ppm steps), GPS, Text alerts, Cable. |
 | Keys | SK1 key, SK2 key (with Roam now), SK1 hold, SK2 hold, P1 hold, P2 hold (see [The keys](#keys)). |
