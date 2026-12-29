@@ -287,24 +287,23 @@ static void key_action(int a)
 	}
 }
 // Blackout on: the dark overlay, the home screen and the keys locked, from any screen. Off: the saved theme and light,
-// and the keys as they were (still locked only if they were locked before it)
+// and the keys unlocked, even if they were locked before it
 static void go_home(void);
 void blackout_ui(void)
 {
-	static uint8_t was_locked;
 	if (screen == S_PIN || screen == S_PC) return;
 	if (rv.tx) { toast("Not while transmitting"); return; }	// (leaving an app can retune the radio)
 	blackout_toggle();
 	settings_apply(SET_THEME); theme_redraw = 0;
 	backlight(1);
 	if (blackout_on()) {
-		was_locked = (uint8_t)key_lock; key_lock = 1;
+		key_lock = 1;
 		go_home();
-		toast(ui_setting(SET_SK2L)->v == ACT_BLACKOUT ? "Blackout on, keys locked\nHold SK2 to end it" : "Blackout on, keys locked\nHold Back to unlock");
+		toast("Blackout on, keys locked\nHold SK2 to end it");
 	} else {
-		if (!was_locked) key_lock = 0;
+		key_lock = 0;
 		ui_redraw();
-		toast(key_lock ? "Blackout off, keys locked" : "Blackout off");
+		toast("Blackout off");
 	}
 }
 static int pend_key, pend_fired, k11_bypass;

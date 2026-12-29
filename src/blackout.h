@@ -5,4 +5,4 @@
 int blackout_on(void);
 void blackout_set(int on);
 void blackout_toggle(void);
-void blackout_ui(void);			// on: home screen and keys locked; off: back as it was
+void blackout_ui(void);			// on: home screen and keys locked; off: keys unlocked

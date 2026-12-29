@@ -27,7 +27,7 @@ check "the saved theme is left alone" "$(dump "theme:3 $H" x188 "$B")" "x188=3"
 check "on: home, keys locked; off: unlocked" "$(say "scr lock $H scr lock $H scr lock" "$B")" "0|0|0|1|0|0|"
 check "a short SK2 press in Blackout does nothing" "$(say "$H tap:sk2 lock scr" "$B")" "1|0|"
 check "keys in Blackout don't move the radio" "$(say "hz $H up 5 p2 sk1 hz scr" "$B")" "146520000|146520000|0|"
-check "locked before Blackout: locked after it" "$(say "holdback lock $H lock $H lock" "$B")" "1|1|1|"
+check "locked before Blackout: unlocked after it" "$(say "holdback lock $H lock $H lock" "$B")" "1|1|0|"
 check "Back held in Blackout unlocks, Blackout stays" "$(say "$H holdback lock" "$B")$(shot "theme:3 $H holdback" "$B")" "0|$dark"
 for a in 1:Spectrum 7:APRS 8:Satellites 11:FM 12:Pager 15:Tools 23:RSSI 24:Tone 26:Call 28:Flashlight 21:Hunt 16:Text 39:Freq_counter 43:SSTV 46:SSDV 45:Reflectors 38:VOR 36:Channel_edit; do
 	id=${a%%:*}
@@ -36,7 +36,7 @@ done
 check "from Settings: home, locked" "$(say "open:998 ok scr $H scr lock" "$B" | sed 's/^[1-9]*|//')" "0|1|"
 CALL="myid:2321234 open:226 t:100 2 t:20 3 t:20 2 t:20 9 t:20 9 t:20 9 t:20 9 t:20 ok t:3000"
 check "in a call: home, the call goes on, then the radio is put back" "$(say "$CALL $H scr callst hz t:60000 callst scr hz" "$B")" "0|1|441000000|0|0|146520000|"
-check "Settings > Display & sound has it too" "$(say "open:998 down down down ok up ok t:300 scr lock" "$B")" "0|1|"
+check "Settings > Display & sound doesn't have it" "$(say "open:998 down down down ok up ok t:300 scr lock" "$B")" "2|0|"
 check "Quick settings doesn't have it" "$(say "$H t:300 ok t:300 lock" "v0=0,x254=3,x221=16")" "0|"
 check "SK2 pressed, no fix: nothing saved" "$(say 'sk2 wpn' "$M")" "0|"
 check "SK2 pressed: a waypoint at the GPS position" "$(say 'gps sk2 wpn' "$M")" "1|Mark 1|"
