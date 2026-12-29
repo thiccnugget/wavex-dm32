@@ -175,16 +175,14 @@ void net_key(int k)
 	if (k == K_OK && port_mode() != PORT_NET) { port_set_mode(PORT_NET); ui_toast("Cable port: Network"); net_draw(0); }
 }
 
-// ---- Flashlight: full light; P1 / P2 pick white, red or green; any other key ends it ----
-static uint8_t light_col;		// 0 white, 1 red, 2 green; kept until the radio is off
-void light_step(int d) { light_col = (uint8_t)((light_col + d + 3) % 3); }
+// ---- Flashlight: full light; P1 / P2 pick white, red, green, amber or blue; any other key ends it ----
+static uint8_t light_col;		// 0 white, 1 red, 2 green, 3 amber, 4 blue; kept until the radio is off
+#define N_LIGHT 5			// white, red, green, then the other APRS+ night colours (amber, blue)
+void light_step(int d) { light_col = (uint8_t)((light_col + d + N_LIGHT) % N_LIGHT); }
 void light_draw(void)
 {
-	static const color_t c[] = { RGB(255, 255, 255), RGB(255, 0, 0), RGB(0, 255, 0) };
-	uint8_t saved = gfx_out_mode;
-	if (light_col) gfx_out_mode = 0;	// APRS+ night themes would recolour red and green
-	gfx_clear(c[light_col]);
-	gfx_out_mode = saved;
+	static const color_t c[] = { RGB(255, 255, 255), RGB(255, 0, 0), RGB(0, 255, 0), RGB(255, 191, 0), RGB(0, 0, 255) };
+	gfx_clear(c[light_col]);	// APRS+ themes recolour the panel, as they did for the white light
 	backlight_full();
 }
 
