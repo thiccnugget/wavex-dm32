@@ -1,6 +1,6 @@
 #!/bin/sh
 # Flashlight: P2 next colour, P1 previous (white, red, green, amber, blue); the colour stays until power off;
-# APRS+ night themes still recolour the light; any other key ends it. Needs build/sim.
+# the APRS+ themes do not recolour the light, and are back after it; any other key ends it. Needs build/sim.
 sim=${SIM:-build/sim}; fails=0; n=0
 tmp=${TMPDIR:-/tmp}/light_test.$$
 mkdir -p "$tmp"
@@ -11,6 +11,13 @@ import sys
 b = open(sys.argv[1], "rb").read()
 i = (160 * 240 + 120) * 2
 print("%04x" % (b[i] | b[i + 1] << 8))
+PY
+}
+diffs() {	# pixels that differ, but for the black edges the simulator's "theme:" leaves in the first picture
+	python3 - "$1" "$2" <<'PY'
+import sys
+a, b = (open(p, "rb").read() for p in sys.argv[1:3])
+print(sum(a[i:i+2] != b[i:i+2] and a[i:i+2] != bytes(2) for i in range(0, len(a), 2)))
 PY
 }
 shot() { SIM_FLASH=/nonexistent $sim "$1" "$tmp/s.rgb565" >/dev/null; px "$tmp/s.rgb565"; }
@@ -37,10 +44,12 @@ n=$((n+1)); if ! on_light "$got"; then echo "ok   Back leaves the torch"; else e
 check "OK ends the light" "$(shot 'open:228 p2 ok')" "$(shot 'open:18')"
 got=$(shot 'open:228 p2 up')
 n=$((n+1)); if ! on_light "$got"; then echo "ok   Up ends the light"; else echo "FAIL Up ends the light: centre still $got"; fails=$((fails+1)); fi
-check "APRS+ red: white follows the theme" "$(shot 'theme:14 open:228')" "f638"
-check "APRS+ red: red follows the theme" "$(shot 'theme:14 open:228 p2')" "49c6"
-check "APRS+ red: green follows the theme" "$(shot 'theme:14 open:228 p2 p2')" "8b8d"
-check "APRS+ red: amber follows the theme" "$(shot 'theme:14 open:228 p2 p2 p2')" "ac71"
-check "APRS+ red: blue follows the theme" "$(shot 'theme:14 open:228 p2 p2 p2 p2')" "20a2"
+for t in 9 11 12 13 14; do	# the APRS+ themes
+	got=; for k in "" "p2" "p2 p2" "p2 p2 p2" "p2 p2 p2 p2"; do got="$got$(shot "theme:$t open:228 $k") "; done
+	check "APRS+ theme $t: the five colours as they are" "$got" "$W $R $G $A $B "
+	SIM_FLASH=/nonexistent $sim "theme:$t open:18" "$tmp/a.rgb565" >/dev/null
+	SIM_FLASH=/nonexistent $sim "theme:$t open:18 open:228 p2 back" "$tmp/b.rgb565" >/dev/null
+	check "APRS+ theme $t: back after the light" "$(diffs "$tmp/a.rgb565" "$tmp/b.rgb565")" "0"
+done
 echo "$n checks, $fails failed"
 [ "$fails" -eq 0 ]

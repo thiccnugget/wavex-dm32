@@ -182,7 +182,10 @@ void light_step(int d) { light_col = (uint8_t)((light_col + d + N_LIGHT) % N_LIG
 void light_draw(void)
 {
 	static const color_t c[] = { RGB(255, 255, 255), RGB(255, 0, 0), RGB(0, 255, 0), RGB(255, 191, 0), RGB(0, 0, 255) };
-	gfx_clear(c[light_col]);	// APRS+ themes recolour the panel, as they did for the white light
+	uint8_t mode = gfx_out_mode;
+	gfx_out_mode = 0;		// the APRS+ themes would recolour and darken the light
+	gfx_clear(c[light_col]);
+	gfx_out_mode = mode;
 	backlight_full();
 }
 
