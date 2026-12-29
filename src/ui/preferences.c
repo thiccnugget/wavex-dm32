@@ -66,6 +66,7 @@ static const char *const v_dlevel[] = { "Off", "Auto" };
 static const char *const v_scanres[] = { "Carrier", "5 s", "Stop" };
 static const char *const v_btrim[] = { "0", "+0.1 V", "+0.2 V", "+0.3 V", "-0.3 V", "-0.2 V", "-0.1 V" };
 static const char *const v_sk2[] = { "FM radio", "Flashlight", "Monitor", "Scan", "Call app", "S-meter", "Roam now", "Mark here" };
+_Static_assert(sizeof v_sk2 / sizeof v_sk2[0] == SK2_MARK + 1, "saved SK2 values: Mark here goes last");
 static const char *const v_trim[] = { "0", "+1 ppm", "+2 ppm", "+3 ppm", "+4 ppm", "+5 ppm", "-5 ppm", "-4 ppm", "-3 ppm", "-2 ppm", "-1 ppm" };
 static const char *const v_bright[] = { "100%", "75%", "50%", "25%" };
 static const char *const v_dimmode[] = { "Dim", "Dim + signal", "Dark" };
@@ -80,7 +81,6 @@ static const char *const v_keyact[] = { "Default", "FM radio", "Flashlight", "Mo
 static const char *const v_holdb[] = { "Default", "FM radio", "Flashlight", "Monitor", "Scan", "Call app", "S-meter", "VFO / channel", "Next zone",
 	"TX power", "Key lock", "Dual watch", "Text app", "GPS", "Weather", "Find channel", "Quick settings", "PTT B" };
 _Static_assert(sizeof v_keyact / sizeof v_keyact[0] == 17 && sizeof v_holdb / sizeof v_holdb[0] - 1 == ACT_PTTB, "PTT B is the extra SK hold");
-_Static_assert(sizeof v_sk2 / sizeof v_sk2[0] == SK2_MARK + 1, "saved SK2 values: Mark here goes last");
 const uint32_t callch_hz[] = { 441000000, 446075000, 446500000, 433450000 };
 static const char *const v_apo[] = { "Off", "30 min", "1 h", "2 h", "4 h" };
 // Time zones by name, with daylight saving worked out from the date (US and European rules)

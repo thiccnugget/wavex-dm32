@@ -14,6 +14,7 @@
 - [x] dPMR no longer slows or locks the radio (#213, #237). The channel knob counts every click, both ways (#214, wvunderground, #245).
 - [x] Zone name over a large channel name on the home screen (#212, wvunderground, #246): Settings > Display & sound > Zone name. New fonts with digits of the same width, and number entry that shows what you type (Eric, #205). The S-meter holds its peak (EA7JRS, #218) and follows the signal in digital calls (#242).
 - [x] PTT B (thiccnugget, #204): give it to SK1 or SK2 held in Settings > Keys, and talk on side B without leaving A.
+- [b] Mark here (SK2 press): saves a waypoint at the GPS position. With no fix it says so and saves nothing.
 - [x] Tone scan and Hunt: Tone scan finds CTCSS and names DCS codes the right way up, and puts your channel back. Hunt finds the frequency within about 0.01 MHz (#201).
 - [x] APRS (#188): packets decoded with dual watch or the battery saver on. More beacon times, from 2 to 60 minutes (#220), key 9 deletes a station (#221), wind gust and rain on weather stations (#222), long station types shown whole (#230); all by EA7JRS.
 - [x] WIRES-X: the room list works on repeaters, openSPOT and WPSD (#207), and rooms can be searched by name (#243); both by W4PFI.
@@ -21,7 +22,6 @@
 - [x] FM radio RDS: accented letters and stations with several frequency lists (#210). ARS: -1.6 MHz on Region 1 repeaters at 434.6-434.9875 MHz (#211); both by EA7JRS. A channel set to FM on 27 MHz stays FM (#202).
 - [x] On the website: the [WaveX CPS](https://wavexradio.com/dm32/cps) and the [Channel Manager 1.4 beta](https://wavexradio.com/dm32/manager) know 1.8. Repeaters keep their own mode, separate TX and RX tones, and DMR settings (#187, #244); OpenDMR / OpenGD77 files import (#198); old Baofeng zones can be hidden (#193); satellites with six-digit numbers (#249). The backup page and installer ask again when a cable misses the first question (#256), and FF FF is no longer read as a password (#255).
 - [x] For developers: the interface is split into modules (Eric, #203), and the tests build on Fedora (vincentlarkin, #238).
-- [b] Mark here (SK2 press): saves a waypoint at the GPS position. With no fix it says so and saves nothing.
 
 ## 1.7
 - [x] Each digital mode's own channel settings (record byte 28 bit 7; chmode.c), "Default" = the radio's own, so 1.6 channels work as before: DMR color code, timeslot, talk group, call, RX list, My ID; P25 NAC (or Any), TX NAC, talk group, call, RX list, Hear, My ID; NXDN RAN, TX RAN and the same; dPMR color code, Talk to, call, RX list, Hear, My ID; YSF Voice (DN / VW), DG-ID TX and RX, room; M17 CAN, Hear, Talk to, reflector and module; D-STAR route, repeater, To (UR), reflector, number and module (#166)

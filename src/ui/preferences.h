@@ -12,10 +12,10 @@ extern uint8_t zone_card;	// 1.8 (#212, PR #246): the zone over the channel's na
 
 #define TZ_CUSTOM (NTZ - 1)
 #define ACT_PTTB 17		// (PR #204) SK1 / SK2 hold: PTT B, talk on side B while held
-#define SK2_MARK 7		// SK2 key only: Mark here, a waypoint at the GPS position
 #define APRS_CUSTOM 11
 #define OFFS_CUSTOM 13
 #define TG_CUSTOM 12
+#define SK2_MARK 7		// SK2 key only: Mark here, a waypoint at the GPS position
 #define TG_OF(v) ((v) == TG_CUSTOM ? custom_tg() : tg_ids[(v)])
 #define CB_MOD ((int)xbits(45, 3, 2))
 enum { NTZ = 28 };
