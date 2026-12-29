@@ -37,6 +37,7 @@
 #include "launcher.h"
 #include "tick.h"
 #include "games.h"
+#include "geiger.h"
 #include "home.h"
 #include "track.h"
 #include "fmpre.h"
@@ -1109,6 +1110,7 @@ void ui_tick_live(uint32_t ms)
 		if (ui_is_app(A_SCOPE)) scope_app_refresh();
 		if (ui_is_app(A_HUNT)) hunt_refresh();
 	}
+	if (ui_is_app(A_HUNT)) geiger_tick(ms);
 }
 
 static void text_alerts_tick(void)

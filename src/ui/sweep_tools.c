@@ -20,6 +20,7 @@
 #include "rf.h"
 #include "route.h"
 #include "ui.h"
+#include "geiger.h"
 
 static const uint32_t spans[] = { 5000, 12500, 25000, 50000, 100000 };	// the step between points; 41 points
 static const char *const span_names[] = { "100 kHz", "250 kHz", "500 kHz", "1 MHz", "2 MHz" };	// half the width
@@ -238,7 +239,7 @@ static void hunt_render(int full)
 	char t[80], *p;
 	if (full) {
 		app_title("Hunt");
-		gfx_text_c(&f_tiny, SAFE_W / 2, 278, hunt_mode ? "#: find mode   *: reset peak" : "OK 1-6: listen   *: clear   #: fox hunt", C_DIM, C_BG);	// 1.7: two lines, "att" written out
+		gfx_text_c(&f_tiny, SAFE_W / 2, 278, hunt_mode ? (geiger_on() ? "1: Geiger off   #: find   *: peak" : "1: Geiger   #: find mode   *: peak") : "OK 1-6: listen   *: clear   #: fox hunt", C_DIM, C_BG);	// 1.7: two lines, "att" written out
 		gfx_text_c(&f_tiny, SAFE_W / 2, 293, "0: attenuator (for close by)", C_DIM, C_BG);
 	}
 	// 1.5: the card once; what changes is painted in place, each pixel once (it was cleared each time: issue #74)
@@ -374,7 +375,8 @@ static void hunt_listen(uint32_t hz)
 
 void hunt_key(int k)
 {
-	if (k == K_HASH) { hunt_mode = !hunt_mode; if (hunt_mode) { scope_stop(); fox_peak = -200; } else hunt_start(); hunt_render(1); return; }
+	if (k == K_HASH) { geiger_stop(); hunt_mode = !hunt_mode; if (hunt_mode) { scope_stop(); fox_peak = -200; } else hunt_start(); hunt_render(1); return; }
+	if (k == K_1 && hunt_mode) { geiger_set(!geiger_on()); ui_toast(geiger_on() ? "Geiger on" : "Geiger off"); hunt_render(1); return; }
 	if (k == K_STAR && hunt_mode) { fox_peak = -200; hunt_render(0); return; }
 	if (k == K_OK && !hunt_mode && hunt_found > -200) { hunt_listen(hunt_found_hz); return; }
 	if (k >= K_1 && k <= K_6 && !hunt_mode && k - K_1 < hunt_n) { hunt_listen(hunt_list[k - K_1].hz); return; }	// 1.5
@@ -389,12 +391,13 @@ void hunt_key(int k)
 	}
 }
 
-void hunt_open(void) { if (hunt_mode) fox_peak = -200; else hunt_start(); }
+void hunt_open(void) { geiger_stop(); if (hunt_mode) fox_peak = -200; else hunt_start(); }
 void hunt_draw(void) { hunt_render(1); }
 int hunt_is_sweeping(void) { return !hunt_mode; }
 
 void hunt_leave(void)
 {
+	geiger_stop();
 	rf_atten(0);
 	scope_stop();
 }
