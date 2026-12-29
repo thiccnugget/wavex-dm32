@@ -63,7 +63,7 @@ static const int16_t grp_rows[][18] = {	// QV_ rows are 200 and up, so this cann
 	{ SET_RTONE, SET_TONE, -1 },		// [NGRP]: the CTCSS page
 	{ SET_RDCS, SET_DCS, -1 },		// [NGRP + 1]: the DCS page
 	{ -1 },					// [QGRP]: Quick settings (settings_view.quick_rows: made when it opens, PR #153)
-	{ QV_BLACKOUT, SET_GPS, SET_PORT, SET_POWER, SET_BW, SET_LIGHT, SET_APO, SET_BRIGHT, -1 },	// [QGRP2]: More settings
+	{ SET_GPS, SET_PORT, SET_POWER, SET_BW, SET_LIGHT, SET_APO, SET_BRIGHT, -1 },	// [QGRP2]: More settings
 };
 #define NGRP 9
 // settings_view.group -1: the group list; else the open group (settings_view.group_top: where the list was)
@@ -386,7 +386,6 @@ void quick_open(void)
 	if (rv.mode == 1) { settings_view.quick_rows[settings_view.quick_count++] = v ? SET_TG : QV_TG; settings_view.quick_rows[settings_view.quick_count++] = v ? SET_TS : QV_TS; settings_view.quick_rows[settings_view.quick_count++] = v ? SET_CC : QV_CC; }
 	else if (!v && chm_has_tg(d)) settings_view.quick_rows[settings_view.quick_count++] = QV_TG;
 	else if (rv.mode == 0 && (radio_repeater_mode_get() || radio_tx_hz() != rv.hz)) settings_view.quick_rows[settings_view.quick_count++] = QV_RPT;
-	if (settings_view.quick_count && settings_view.quick_count < 7) settings_view.quick_rows[settings_view.quick_count++] = QV_BLACKOUT;
 	if (settings_view.quick_count) settings_view.quick_rows[settings_view.quick_count++] = QV_MORE;
 	settings_view.group = settings_view.quick_count ? QGRP : QGRP2; settings_view.previous_group = -1; settings_view.selected = settings_view.top = 0; ui_open_settings();
 }

@@ -259,7 +259,7 @@ static int light_home;
 void blackout_ui(void);
 
 // ---- key actions (Settings > Keys): what SK1, and SK1 / SK2 / P1 / P2 held, do ----
-static void key_action(int a, int holdb)
+static void key_action(int a)
 {
 	switch (a) {
 	case 1: fm_button(); return;
@@ -283,17 +283,29 @@ static void key_action(int a, int holdb)
 	case 14: open_app(A_WEATHER); return;
 	case 15: open_app(A_FIND); return;
 	case 16: quick_open(); return;	// (PR #153)
+	case ACT_BLACKOUT: blackout_ui(); return;	// (SK2 hold only)
 	}
-	if (holdb ? a == ACT_BLACKOUT_HOLD : a == ACT_BLACKOUT) { blackout_ui(); return; }
-	if (holdb ? a == ACT_MARK_HOLD : a == ACT_MARK) mark_here();
 }
+// Blackout on: the dark overlay, the home screen and the keys locked, from any screen. Off: the saved theme and light,
+// and the keys as they were (still locked only if they were locked before it)
+static void go_home(void);
 void blackout_ui(void)
 {
+	static uint8_t was_locked;
+	if (screen == S_PIN || screen == S_PC) return;
+	if (rv.tx) { toast("Not while transmitting"); return; }	// (leaving an app can retune the radio)
 	blackout_toggle();
-	settings_apply(SET_THEME);
+	settings_apply(SET_THEME); theme_redraw = 0;
 	backlight(1);
-	ui_redraw();
-	ui_toast(blackout_on() ? "Blackout on" : "Blackout off");
+	if (blackout_on()) {
+		was_locked = (uint8_t)key_lock; key_lock = 1;
+		go_home();
+		toast(ui_setting(SET_SK2L)->v == ACT_BLACKOUT ? "Blackout on, keys locked\nHold SK2 to end it" : "Blackout on, keys locked\nHold Back to unlock");
+	} else {
+		if (!was_locked) key_lock = 0;
+		ui_redraw();
+		toast(key_lock ? "Blackout off, keys locked" : "Blackout off");
+	}
 }
 static int pend_key, pend_fired, k11_bypass;
 static uint32_t pend_ms;
@@ -315,7 +327,7 @@ static int keys11_key(int k)		// 1: this key is handled (or waits to see whether
 	// another zone in channel mode to go to: that zone (zone to zone without stepping through every channel). The
 	// press then acts when the key is let go; with nothing to hold for it acts at once, as before
 	if (k == K_SK1 && ls >= 0 && screen == S_HOME && (radio_is_vfo() || radio_zone_ch_other()) && !ui_setting(SET_SK1K)->v && !home_entry.frequency[0] && !home_entry.channel[0]) { pend_key = k; pend_fired = 0; pend_ms = 0; return 1; }
-	if (k == K_SK1 && ui_setting(SET_SK1K)->v && screen == S_HOME) { key_action(ui_setting(SET_SK1K)->v, 0); return 1; }
+	if (k == K_SK1 && ui_setting(SET_SK1K)->v && screen == S_HOME) { key_action(ui_setting(SET_SK1K)->v); return 1; }
 	return 0;
 }
 static void pttb_begin(void);
@@ -328,7 +340,7 @@ static void keys11_tick(uint32_t ms)
 		if (pend_ms >= 700 && !pend_fired) {
 			int ls = long_setting(pend_key); pend_fired = 1;
 			if ((pend_key == K_SK1 || pend_key == K_SK2) && ls >= 0 && ui_setting(ls)->v == ACT_PTTB) pttb_begin();	// (PR #204)
-			else if (ls >= 0 && ui_setting(ls)->v) key_action(ui_setting(ls)->v, ls == SET_SK1L || ls == SET_SK2L);
+			else if (ls >= 0 && ui_setting(ls)->v) key_action(ui_setting(ls)->v);
 			else if (pend_key == K_SK1 && screen == S_HOME && radio_is_vfo()) { if (rv.scan) radio_scan(0); to_channels(); home_draw(); if (!radio_is_vfo()) ch_note(); }	// 1.3
 			else if (pend_key == K_SK1 && screen == S_HOME && radio_zone_ch_jump()) { home_draw(); ch_note(); }
 		}
@@ -342,7 +354,7 @@ static void keys11_tick(uint32_t ms)
 	}
 	// 1.1.2: a quick SK1 press does the "SK1 key" action when one is set, also with an "SK1 hold" action (it fell back
 	// to the default job then, whatever SK1 key said)
-	if (k == K_SK1 && ui_setting(SET_SK1K)->v && screen == S_HOME) { key_action(ui_setting(SET_SK1K)->v, 0); return; }
+	if (k == K_SK1 && ui_setting(SET_SK1K)->v && screen == S_HOME) { key_action(ui_setting(SET_SK1K)->v); return; }
 	k11_bypass = 1; ui_key2(k); k11_bypass = 0;	// let go quickly: the key's normal job
 }
 
@@ -412,10 +424,11 @@ static void sk2_action(void)		// Settings > SK2 key
 	case 4: open_app(A_CALL); return;
 	case 5: open_app(A_SMETER); return;
 	case 6: toast(radio_roam_now() ? "Looking for a repeater" : "Roaming: on a DMR repeater channel"); return;	// EA7JRS (#66)
+	case SK2_MARK: mark_here(); return;
 	default: fm_button(); return;
 	}
 }
-void ui_leave_app(void)
+static void app_put_back(void)	// what an app changed on the radio, back as it was
 {
 	radio_decoders(0);
 	if (app_id == A_SSTV) { sstv_leave(); }	// (EA7JRS)
@@ -425,7 +438,22 @@ void ui_leave_app(void)
 	if (app_id == A_HUNT) hunt_leave();
 	if (app_id == A_SCOPE) scope_stop();
 	if (app_id == A_TEXT) radio_text_listen(0);
-	screen = S_APPS; apps_draw();
+}
+void ui_leave_app(void) { app_put_back(); screen = S_APPS; apps_draw(); }
+static void go_home(void)		// from any screen, without the Back presses that leave an app
+{
+	if (screen == S_APP) {
+		app_put_back();
+		if (app_id == A_TONE) tone_leave(0);
+		if (app_id == A_FCOUNT) fcount_leave();
+		if (app_id == A_GW) gw_leave();
+		if (app_id == A_CALL) call_away();
+		if (app_id == A_WXALERT) radio_wx_alert_dismiss();
+	}
+	home_entry.frequency[0] = home_entry.channel[0] = 0;	// (a half-typed number)
+	light_home = 0;
+	gfx_clear(C_BG);		// (the flashlight's white border too)
+	ui_open_home();
 }
 
 static void app_key(int k)
@@ -754,7 +782,7 @@ static void home_key(int k)
 		dual_star_arm(); return;		// * : A/B on release, monitor when held (star_tick)
 	case K_SK1: mode_button(); return;
 	case K_SK2:			// DMR, after a group call: talk back to that talk group (else the FM radio)
-		if (rv.mode == 1 && dmr_call.dst && dmr_call.group && radio_is_vfo()) {
+		if (rv.mode == 1 && dmr_call.dst && dmr_call.group && radio_is_vfo() && ui_setting(SET_SK2)->v != SK2_MARK) {	// (Mark here always marks)
 			int ts = dmr_call.ts ? dmr_call.ts : ui_setting(SET_TS)->v + 1;
 			radio_set_dmr(1, ui_setting(SET_CC)->v, ts, dmr_call.dst);
 			char t[80], *p = put_s(t, "Talking to TG "); put_u(p, dmr_call.dst, 1, ' '); toast(t); home_live(); return;
@@ -849,7 +877,9 @@ static void ui_key2(int k)
 		int ls = long_setting(k);
 		if (ls >= 0 && ui_setting(ls)->v == 10 && keys11_key(k)) return;
 		if (ls >= 0 && (k == K_SK1 || k == K_SK2) && ui_setting(ls)->v == ACT_PTTB && keys11_key(k)) return;	// (PR #204)
-		if (k != K_BACK) toast(ls >= 0 && ui_setting(ls)->v == 10 ? "Hold it to unlock" : "Hold Back to unlock");
+		int bo = k == K_SK2 && ui_setting(SET_SK2L)->v == ACT_BLACKOUT;	// SK2 held turns Blackout on or off with the keys locked too
+		if (bo && keys11_key(k)) return;
+		if (k != K_BACK) toast(ls >= 0 && ui_setting(ls)->v == 10 ? "Hold it to unlock" : bo && blackout_on() ? "Hold it to end Blackout" : "Hold Back to unlock");
 		return;
 	}
 	if (keys11_key(k)) return;
