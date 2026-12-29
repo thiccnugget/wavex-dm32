@@ -9,6 +9,7 @@
 #include "format.h"
 #include "geo.h"
 #include "gps.h"
+#include "grid.h"
 #include "icons.h"
 #include "mini.h"
 #include "preferences.h"
@@ -138,14 +139,31 @@ void gps_draw_part(int full)
 	if (full) gfx_round(CARD_X, 178, CARD_W, 112, 14, C_CARD, C_BG);
 	const char *lab[6] = { "Latitude", "Longitude", "Grid", "Altitude", "Speed", "Course" };
 	int have = gps.fix || gps.had_fix;
+	int fmt = pos_fmt();
 	color_t vc = gps.fix ? C_TEXT : C_DIM;
 	gfx_item_t pv[12]; char pb[6][32];	// the labels and the values, drawn in one go (issue #74)
 	int32_t bla = gps.lat_e5, blo = gps.lon_e5; gps_best(&bla, &blo);	// (EA7JRS: standing still, the averaged position)
+	int grid = have && fmt >= 2 && grid_utm_ok(bla);
+	if (grid) { lab[0] = fmt == 2 ? "UTM" : "MGRS"; lab[1] = fmt == 2 ? "E/N" : "Square"; }
 	for (int i = 0; i < 6; i++) {
 		int yy = 180 + i * 18;
 		pv[i] = (gfx_item_t){ &f_small, 16, (int16_t)yy, C_DIM, lab[i] };
 		p = t;
 		if (!have) put_s(p, "--");
+		else if (grid && (i == 0 || i == 1)) {
+			char line[32];
+			put_pos(line, bla, blo);
+			if (fmt == 2) {			// "33N 291762 4640609" -> zone, then easting and northing
+				char *sp = line; while (*sp && *sp != ' ') sp++;
+				if (i == 0) { if (*sp) *sp = 0; put_s(p, line); }
+				else put_s(p, *sp ? sp + 1 : line);
+			} else {			// "33T TG 91762 40609" -> zone and square, then the digits
+				char *sp = line, *last = 0; int spn = 0;
+				for (; *sp; sp++) if (*sp == ' ') { spn++; if (spn == 2) last = sp; }
+				if (i == 0) { if (last) *last = 0; put_s(p, line); }
+				else put_s(p, last ? last + 1 : line);
+			}
+		}
 		else if (i == 0) put_coord(p, bla, 0);
 		else if (i == 1) put_coord(p, blo, 1);
 		else if (i == 2) geo_locator(bla, blo, 8, t);	// Maidenhead locator, 8 characters (IM66um52)
@@ -189,7 +207,10 @@ void gps_key(int k)
 	if (gps_page) { nav_key(k); return; }
 	static const char *const un[3] = { "Metric: km, m, km/h", "Nautical: nm, m, knots", "Imperial: mi, ft, mph" };
 	if (k == K_OK) { saved.x[134] = (uint8_t)((ui_units() + 1) % 3 + 1); settings_dirty(); gps_draw_part(0); ui_toast(un[ui_units()]); }
-	else if (k == K_HASH) { saved.x[135] ^= 1; settings_dirty(); gps_draw_part(0); ui_toast(saved.x[135] ? "Degrees and minutes" : "Decimal degrees"); }
+	else if (k == K_HASH) {
+		static const char *const fn[4] = { "Decimal degrees", "Degrees and minutes", "UTM", "MGRS" };
+		saved.x[135] = (uint8_t)((pos_fmt() + 1) % 4); settings_dirty(); gps_draw_part(1); ui_toast(fn[saved.x[135]]);
+	}
 	else if (k == K_STAR) {			// 1.5: the GPS on or off from here too (Settings > Scan & more > GPS)
 		ui_setting(SET_GPS)->v ^= 1; *slot(SET_GPS) = ui_setting(SET_GPS)->v; settings_dirty(); ui_preferences_apply(SET_GPS, 0);
 		status_bar(); gps_draw_part(0); ui_toast(ui_gps_on() ? "GPS on: a fix takes a minute" : "GPS off");

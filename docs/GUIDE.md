@@ -533,7 +533,7 @@ A few small games.
 Satellites, signals, position, grid, altitude and speed. Settings \> Scan & more \> GPS turns the GPS on or off.
 
 - <kbd>Up</kbd> / <kbd>Down</kbd>: the satellite page or the compass.
-- <kbd>OK</kbd>: units. <kbd>&#35;</kbd>: the position format.
+- <kbd>OK</kbd>: units. <kbd>&#35;</kbd>: the position format: decimal degrees, degrees and minutes, UTM, or MGRS. The same format is used for waypoints, the APRS station card and the MY POSITION text. Beyond 84 N or 80 S the radio stays on latitude and longitude. With no fix the position is `--`.
 - Compass: <kbd>&#35;</kbd> north up, <kbd>0</kbd> true or magnetic, <kbd>&#42;</kbd> ends GO TO.
 
 ### CB
