@@ -120,7 +120,7 @@ double geo_sun_alt(double jd, double lat, double lon)
 	return m_asin(m_sin(lat * RAD) * m_sin(dec) + m_cos(lat * RAD) * m_cos(dec) * m_cos(ha)) / RAD;
 }
 // Sunrise and sunset (-0.833 degrees: the upper edge, refraction in) around the local noon given. The sun's highest point
-// first, then each of the two from its hour angle, put right twice as the declination moves: 11 looks at the sun in all
+// first, then each of the two from its hour angle, put right twice as the declination moves: 8 looks at the sun in all
 static double half_turn(double a) { return m_fmod(a + M_PI_D, 2 * M_PI_D) - M_PI_D; }
 int geo_sun_times(double noon, double lat, double lon, double *rise, double *set)
 {
