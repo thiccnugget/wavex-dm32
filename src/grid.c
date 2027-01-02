@@ -70,8 +70,8 @@ int grid_from_utm(const grid_utm_t *in, int32_t *lat_e5, int32_t *lon_e5)
 {
 	if (!in || in->zone < 1 || in->zone > 60 || !lat_e5 || !lon_e5) return 0;
 	double e2 = grid_e2(), ep2 = grid_ep2();
-	double x = in->east_m - 500000.0;
-	double y = in->north_m;
+	double x = in->east_m + 0.5 - 500000.0;	// the middle of that metre: grid_to_utm cuts to the metre below, so it reads back as it was typed
+	double y = in->north_m + 0.5;
 	if (in->hemi == 'S') y -= 10000000.0;
 	double M = y / GRID_K0;
 	double mu = M / (GRID_A * (1 - e2 / 4 - 3 * e2 * e2 / 64 - 5 * e2 * e2 * e2 / 256));
