@@ -31,6 +31,11 @@ static void compose_draw(const char *empty)
 	gfx_item_t it[2] = { { &f_small, 14, 262, tx_clen ? C_TEXT : C_DIM, tx_clen ? s : empty }, { &f_small, (int16_t)(14 + w), 261, C_BLUE, "|" } };
 	gfx_text_round(CARD_X, 256, CARD_W, 32, 12, C_CARD, C_BG, it, tx_clen ? 2 : 1);
 }
+void text_compose(const char *s)
+{
+	for (tx_clen = 0; s[tx_clen] && tx_clen < 50; tx_clen++) tx_comp[tx_clen] = s[tx_clen];
+	tx_comp[tx_clen] = 0; tx_tapkey = -1;
+}
 void text_draw(int full)
 {
 	char t[80], *p;

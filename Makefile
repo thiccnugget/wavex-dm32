@@ -106,6 +106,7 @@ test: sim
 	gcc -O2 -Wall -Wextra -Isrc -o build/grid_test tests/grid_test.c src/grid.c src/fmath.c
 	./build/grid_test
 	sh tests/posfmt_test.sh
+	sh tests/waypoint_grid_test.sh
 	gcc -O2 -Wall -Wextra -Isrc -o build/dstar_gw_test tests/dstar_gw_test.c src/dstar.c src/fsk4.c -lm
 	./build/dstar_gw_test
 	gcc -O2 -Wall -Wextra -Isrc -o build/led_test tests/led_test.c src/led.c

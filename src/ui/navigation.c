@@ -17,6 +17,7 @@
 #include "route.h"
 #include "sats.h"
 #include "settings.h"
+#include "support_tools.h"
 #include "ui.h"
 
 int have_pos(void) { return gps.fix || saved.last_lat != 0x7FFFFFFF; }
@@ -236,8 +237,9 @@ void nav_goto(int kind, const char *name, int32_t la, int32_t lo)
 {
 	nav_kind = (uint8_t)kind; nav_la = la; nav_lo = lo; nav_arrived = 0;
 	int n = 0; while (name[n] && n < 11) { nav_name[n] = name[n]; n++; } nav_name[n] = 0;
-	gps_page = 1; open_app(A_GPS);
+	nav_show();
 }
+void nav_show(void) { gps_page = 1; open_app(A_GPS); }
 static uint32_t nav_metres(void) { return geo_metres_e5(gps.lat_e5, gps.lon_e5, nav_la, nav_lo); }
 // The magnetic declination where you are (WMM, geo.h), in tenths of a degree, + east: worked out again when you have
 // moved a quarter of a degree or the date changes
@@ -335,7 +337,7 @@ static void nav_draw(int full)
 	if (full) {
 		if (nav_kind) { p = put_s(t, "TO "); put_s(p, nav_name); app_title(t); } else app_title("Compass");
 		gfx_round(CARD_X, 211, CARD_W, 80, 14, C_CARD, C_BG);
-		gfx_text_c(&f_tiny, SAFE_W / 2, 294, nav_kind ? "#: N up  0: true/mag  *: end" : "Up Dn: GPS  #: N up  0: true/mag", C_DIM, C_BG);
+		gfx_text_c(&f_tiny, SAFE_W / 2, 294, nav_kind ? "1: point  2: list  #: N up  0: T/M  *: end" : "Up Dn: GPS  #: N up  0: true/mag", C_DIM, C_BG);
 		nav_last = -1;
 	}
 	int pos = gps.fix || gps.had_fix;
@@ -427,6 +429,8 @@ static void nav_draw(int full)
 static void nav_key(int k)
 {
 	if (k == K_HASH) { nav_north ^= 1; nav_last = -1; nav_draw(0); ui_toast(nav_north ? "North up" : "Course up"); }
+	else if (k == K_1 && nav_kind) { if (!waypt_from_goto(0, nav_la, nav_lo)) ui_toast("Not a waypoint"); }
+	else if (k == K_2 && nav_kind) waypt_from_goto(1, 0, 0);
 	else if (k == K_STAR && nav_kind) { nav_kind = 0; nav_draw(1); ui_toast("Destination cleared"); }
 	else if (k == K_0) { nav_mag ^= 1; nav_last = -1; nav_draw(0); ui_toast(nav_mag ? "Magnetic north" : "True north"); }
 	else if (k == K_OK) { saved.x[134] = (uint8_t)((ui_units() + 1) % 3 + 1); settings_dirty(); nav_draw(0); }

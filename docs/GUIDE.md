@@ -511,6 +511,8 @@ A few small games.
 - **DTMF dialer**: type digits, <kbd>OK</kbd> sends them on the air (FM).
 - **Network**: the radio on your computer's network over the cable ([Network](https://wavexradio.com/dm32/network)).
 - **GPS track**: the track as a GPX file over the cable (Settings \> Scan & more \> GPS track sets how often).
+- **Waypoint coordinates**: on Type a position, <kbd>P1</kbd> / <kbd>P2</kbd> change between degrees, UTM and MGRS; it starts as Settings \> Scan & more \> Coordinates has it. UTM asks for the zone (<kbd>&#35;</kbd>: N or S), the metres east and the metres north. MGRS asks for the zone in two digits and its three letters (<kbd>2</kbd>-<kbd>9</kbd>, like a phone), then 4, 6, 8 or 10 digits, half east and half north. With a position known, the zone and the square where you are stand there already: <kbd>OK</kbd> keeps them, a key types others.
+- **Send a waypoint**: on its card, <kbd>1</kbd> writes its name and coordinates in TEXT; <kbd>OK</kbd> there sends them on the side in use, on FM to WaveX radios on the frequency, on DMR to the talk group or ID of the channel. Nothing goes out before that <kbd>OK</kbd>.
 - **Freq counter** (experimental): finds a strong transmitter nearby; <kbd>OK</kbd> tunes to it.
 - **VOR ident**: the VORs nearest you with distance and bearing; <kbd>OK</kbd> tunes one and checks its Morse identifier, with your radial worked out from the GPS; <kbd>&#35;</kbd> sends the compass there. Without a GPS position: tune a VOR (108-118 MHz) and its identifier shows.
 - **Find channel**, **Reference** (phonetic alphabet, Q codes, band plans, tones), **Flashlight** (any key ends it).
@@ -535,6 +537,7 @@ Satellites, signals, position, grid, altitude and speed. Settings \> Scan & more
 - <kbd>Up</kbd> / <kbd>Down</kbd>: the satellite page or the compass.
 - <kbd>OK</kbd>: units. <kbd>&#35;</kbd>: the position format: decimal degrees, degrees and minutes, UTM, or MGRS (WGS84). Settings \> Scan & more \> **Coordinates** is the same choice. Every screen that shows coordinates uses it: this page, the compass, waypoints, the APRS station card, My beacon and the MY POSITION text. Beyond 84 N or 80 S the radio stays on latitude and longitude. With no fix the position is `--`.
 - Compass: <kbd>&#35;</kbd> north up, <kbd>0</kbd> true or magnetic, <kbd>&#42;</kbd> ends GO TO.
+- GO TO: <kbd>1</kbd> opens the waypoint's card, <kbd>2</kbd> the list of waypoints; <kbd>Back</kbd> is GO TO again.
 
 ### CB
 
