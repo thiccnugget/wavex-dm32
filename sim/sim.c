@@ -403,6 +403,8 @@ int main(int argc, char **argv)
 				continue;
 			}
 			if (!strcmp(t, "PTT")) { ui_ptt(1); continue; }
+			if (!strcmp(t, "blackout")) { void blackout_ui(void); blackout_ui(); continue; }
+			if (!strcmp(t, "scr")) { int ui_screen_current(void); printf("%d|", ui_screen_current()); continue; }	// tests: the screen (0 home)
 			if (!strcmp(t, "rvab")) { printf("%d %s %u %d sq%d / %s %u %d t%u|", rv.dual, rv.name, (unsigned)rv.hz, rv.mode, rv.sq, rv.b_name, (unsigned)rv.b_hz, rv.b_mode, (unsigned)rv.b_tone); continue; }	// tests: dual watch and the two sides
 			if (!strcmp(t, "wplast")) { const waypt_t *w = waypts_get(waypts_count() - 1); if (w) printf("%d,%d,%s|", (int)w->lat, (int)w->lon, w->name); else printf("none|"); continue; }	// tests: the last waypoint
 			if (!strcmp(t, "wxlast")) { printf("%s|", wxt.n ? wxt.log[wxt.n - 1].t : "none"); continue; }	// tests: the last WaveX text (FM), sent or heard
