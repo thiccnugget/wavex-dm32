@@ -429,6 +429,7 @@ enum { SUN_NODATE, SUN_NOPOS, SUN_DOWN, SUN_UP, SUN_DAY, SUN_NIGHT };
 static struct { int32_t la, lo, day; double rise, set, next; int8_t all; uint8_t state; int left; } sun;
 static int sun_calcs;			// (tests: how often it was worked out)
 static char *put_hmin(char *p, int m) { p = put_u(p, (uint32_t)m / 60, 1, ' '); p = put_s(p, " h "); p = put_u(p, (uint32_t)m % 60, 1, ' '); return put_s(p, " min"); }
+static int sun_times(double noon, double *rise, double *set) { sun_calcs++; return geo_sun_times(noon, sun.la / 1e5, sun.lo / 1e5, rise, set); }
 static int sun_work(void)		// 1: rise and set are new
 {
 	int old = sun.state, fresh = 0;
@@ -438,15 +439,15 @@ static int sun_work(void)		// 1: rise and set are new
 	int32_t la = gps.fix ? gps.lat_e5 : saved.last_lat, lo = gps.fix ? gps.lon_e5 : saved.last_lon, day = (int32_t)(now + 0.5 + off);
 	int32_t dla = la - sun.la, dlo = lo - sun.lo;
 	if (day != sun.day || dla > 9000 || dla < -9000 || dlo > 9000 || dlo < -9000) {
-		sun.la = la; sun.lo = lo; sun.day = day; sun.next = 0; fresh = 1; sun_calcs++;
-		sun.all = (int8_t)geo_sun_times(day - off, la / 1e5, lo / 1e5, &sun.rise, &sun.set);
+		sun.la = la; sun.lo = lo; sun.day = day; sun.next = 0; fresh = 1;
+		sun.all = (int8_t)sun_times(day - off, &sun.rise, &sun.set);
 	}
 	if (sun.all) { sun.state = sun.all > 0 ? SUN_UP : SUN_DOWN; sun.left = 0; return fresh || old != sun.state; }
 	double to = now < sun.rise ? sun.rise : sun.set;
 	sun.state = now < sun.rise || now >= sun.set ? SUN_NIGHT : SUN_DAY;
 	if (now >= sun.set) {			// after sunset: tomorrow's sunrise, looked for once
 		double s;
-		if (!sun.next) { sun_calcs++; if (geo_sun_times(day + 1 - off, la / 1e5, lo / 1e5, &sun.next, &s)) sun.next = sun.rise + 1; }
+		if (!sun.next && sun_times(day + 1 - off, &sun.next, &s)) sun.next = sun.rise + 1;
 		to = sun.next;
 	}
 	sun.left = (int)((to - now) * 1440.0 + 0.5);
@@ -462,10 +463,10 @@ static void sun_draw(int full)
 {
 	static int left; static uint8_t fix;
 	char t[24];
-	if (sun_work() || gps.fix != fix) full |= 2;
+	if (sun_work() || gps.fix != fix) full = 1;
 	if (full) {
 		fix = gps.fix; left = -1;
-		if (full & 1) app_title("Sun"); else gfx_fill(0, 48, SAFE_W, SAFE_H - 48, C_BG);
+		app_title("Sun");
 		gfx_text_c(&f_tiny, SAFE_W / 2, 294, "Up: compass   Down: satellites", C_DIM, C_BG);
 		if (sun.state <= SUN_NOPOS) { empty_card(IC_WEATHER, C_ORANGE, sun.state ? "No position yet" : "No date yet", sun.state ? "It needs a GPS fix, once" : "The GPS or CLOCK sets it"); return; }
 		gfx_round(CARD_X, 56, CARD_W, 96, 14, C_CARD, C_BG);
