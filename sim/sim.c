@@ -354,6 +354,8 @@ int main(int argc, char **argv)
 				ui_tick(1000); radio_tick(10); ui_redraw(); continue;
 			}
 			if (!strncmp(t, "tz:", 3)) { void ui_demo_tz(int); ui_demo_tz(atoi(t + 3)); continue; }	// pictures: a time zone by its number (6 Eastern)
+			if (!strcmp(t, "sun")) { int ui_demo_sun(char *); char b[48]; ui_demo_sun(b); printf("%s|", b); continue; }	// tests: the GPS app's Sun page
+			if (!strcmp(t, "suncalcs")) { int ui_demo_sun(char *); char b[48]; printf("%d|", ui_demo_sun(b)); continue; }	// tests: how often it was worked out
 			if (!strcmp(t, "crash")) { void ui_crash_screen(uint32_t, uint32_t); ui_crash_screen(2, 0x0301ABCDu); continue; }	// what a crash shows
 			if (!strcmp(t, "quiet")) { void sim_stations(int n); sim_stations(0); continue; }	// tests: nothing on the air
 			if (!strncmp(t, "scankey:", 8)) { extern int sim_scan_from, sim_scan_n; sim_scan_n = 0; sim_scan_from = atoi(t + 8); continue; }	// 1.5 (sim_hw.c)
@@ -386,8 +388,6 @@ int main(int argc, char **argv)
 				char cl[12] = { 0 }, tx[40] = { 0 }; double la = 0, lo = 0; int ty = 2; sscanf(t + 7, "%11[^,],%lf,%lf,%d,%39[^\n]", cl, &la, &lo, &ty, tx);
 				void aprs_heard_m17(const char *, int32_t, int32_t, int, int, int, int, const char *); aprs_heard_m17(cl, (int32_t)(la * 1e5), (int32_t)(lo * 1e5), ty, ty == 1 ? 90 : -1, ty == 1 ? 50 : -1, 120, tx); ui_tick(400); ui_redraw(); continue;
 			}
-			if (!strcmp(t, "sun")) { int ui_demo_sun(char *); char b[48]; ui_demo_sun(b); printf("%s|", b); continue; }	// tests: the GPS app's Sun page
-			if (!strcmp(t, "suncalcs")) { int ui_demo_sun(char *); char b[48]; printf("%d|", ui_demo_sun(b)); continue; }	// tests: how often it was worked out
 			if (!strcmp(t, "who")) { printf("%s|", rv.name); continue; }	// tests: the channel the radio is on
 			if (!strcmp(t, "lock")) { int ui_key_locked(void); printf("%d|", ui_key_locked()); continue; }	// tests: the keys locked
 			if (!strcmp(t, "tg")) { printf("%u/%u|", (unsigned)rv.tg, (unsigned)rv.ts); continue; }	// EA7JRS: tests: the talk group and slot in use
