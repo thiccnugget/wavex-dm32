@@ -36,10 +36,16 @@ for f in 0 1 2 3; do
 	shot "$GPS t:300" $f sat
 	shot "$GPS down t:300" $f compass
 	shot "gpsat:85,12.5 open:217 down t:300" $f polar
+	shot "gpsat:85,12.5 open:217 t:300" $f polarsat
+	shot "open:217 t:300" $f nofix
+	shot "open:217 down t:300" $f nofixc
 	shot "t:200 gps open:104 ok ok t:5000" $f waypoint
 	shot "t:200 gps open:104 ok # t:5000" $f goto
 done
 check "satellite page: UTM is not MGRS" "$(same sat2 sat3)" "differ"
+check "satellite page with no fix: degrees, UTM and MGRS each have their rows" "$(same nofix0 nofix1) $(same nofix0 nofix2) $(same nofix2 nofix3)" "same differ differ"
+check "satellite page beyond 84 N: latitude and longitude" "$(same polarsat0 polarsat3)" "same"
+check "compass with no fix: the same" "$(same nofixc0 nofixc1) $(same nofixc0 nofixc2) $(same nofixc2 nofixc3)" "same differ differ"
 check "compass: the locator stays with degrees" "$(same compass0 compass1)" "same"
 check "compass: UTM" "$(same compass0 compass2)" "differ"
 check "compass: MGRS is not UTM" "$(same compass2 compass3)" "differ"
