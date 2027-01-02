@@ -144,8 +144,8 @@ void gps_draw_part(int full)
 	color_t vc = gps.fix ? C_TEXT : C_DIM;
 	gfx_item_t pv[12]; char pb[6][32];	// the labels and the values, drawn in one go (issue #74)
 	int32_t bla = gps.lat_e5, blo = gps.lon_e5; gps_best(&bla, &blo);	// (EA7JRS: standing still, the averaged position)
-	int grid = have && fmt >= 2 && grid_utm_ok(bla);
-	if (grid) { lab[0] = fmt == 2 ? "UTM" : "MGRS"; lab[1] = fmt == 2 ? "E/N" : "Square"; }
+	int grid = fmt >= 2 && (!have || grid_utm_ok(bla));	// (with no fix yet too: the rows say which format is on)
+	if (grid) { lab[0] = fmt == 2 ? "UTM" : "MGRS"; lab[1] = "E/N"; }
 	for (int i = 0; i < 6; i++) {
 		int yy = 180 + i * 18;
 		pv[i] = (gfx_item_t){ &f_small, 16, (int16_t)yy, C_DIM, lab[i] };
@@ -377,13 +377,10 @@ static void nav_draw(int full)
 		{ int e = gps_error_m();	// EA7JRS: the likely error, in metres (feet), from the HDOP and the average
 		if (e) *put_u(t, (uint32_t)(u == 2 ? e * 328 / 100 : e), 1, ' ') = 0; else put_s(t, "--");
 		nav_corner(3, u == 2 ? "ERR ft" : "ERR m", t, gps.hdop10 > 50 ? C_RED : gps.hdop10 > 20 ? C_ORANGE : gps.avg_n >= 10 ? C_GREEN : vc); }
-		if (pos && pos_fmt() >= 2 && grid_utm_ok(gps.lat_e5)) {	// UTM or MGRS chosen: where you are, as the GPS page has it
-			int32_t la = gps.lat_e5, lo = gps.lon_e5; gps_best(&la, &lo);
-			put_pos(t, la, lo); nav_row(0, pos_fmt() == 2 ? "UTM" : "MGRS", t, vc);
-		} else {
-			if (pos) geo_locator(gps.lat_e5, gps.lon_e5, 6, t); else put_s(t, "--");
-			nav_row(0, "Grid", t, vc);
-		}
+		int f = pos_fmt(); if (f < 2 || (pos && !grid_utm_ok(gps.lat_e5))) f = 0;	// UTM or MGRS chosen: where you are, as the GPS page has it
+		int32_t la = gps.lat_e5, lo = gps.lon_e5; gps_best(&la, &lo);
+		if (!pos) put_s(t, "--"); else if (f) put_pos(t, la, lo); else geo_locator(gps.lat_e5, gps.lon_e5, 6, t);
+		nav_row(0, f == 2 ? "UTM" : f ? "MGRS" : "Grid", t, vc);
 		nav_var(t, pos, decl10); nav_row(1, "Variation", t, vc);
 		nav_row(2, "Heading", hdg < 0 ? "move to get one" : !gps.hdg_live ? "last movement" : gps.hdg_conf == 2 ? "GPS course, +-5" : "slow, +-15", hdg < 0 ? C_ORANGE : gps.hdg_live && gps.hdg_conf == 2 ? C_GREEN : C_DIM);	// EA7JRS: how far to trust it	// 1.5: no magnetic compass, so the heading is the GPS course
 		nav_row(3, "", "GO TO: APRS, Waypoints", C_DIM);
