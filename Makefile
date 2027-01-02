@@ -111,6 +111,7 @@ test: sim
 	sh tests/waypoint_grid_test.sh
 	gcc -O2 -Wall -Wextra -Isrc -o build/geiger_test tests/geiger_test.c src/geiger.c
 	./build/geiger_test
+	sh tests/geiger_page_test.sh
 	gcc -O2 -Wall -Wextra -Isrc -o build/dstar_gw_test tests/dstar_gw_test.c src/dstar.c src/fsk4.c -lm
 	./build/dstar_gw_test
 	gcc -O2 -Wall -Wextra -Isrc -o build/led_test tests/led_test.c src/led.c
@@ -198,6 +199,7 @@ test: sim
 	sh tests/sat_test.sh
 	sh tests/light_test.sh
 	sh tests/blackout_keys_test.sh
+	sh tests/blackout_light_test.sh
 	gcc -O2 -Wall -Wextra -Isrc -o build/blackout_test tests/blackout_test.c src/blackout.c src/gfx.c
 	./build/blackout_test
 	gcc -O2 -w -Isrc -o build/sstv_test tests/sstv_test.c src/sstv.c -lm

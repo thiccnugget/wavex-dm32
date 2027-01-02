@@ -495,7 +495,7 @@ What the FM decoders heard: DTMF, MDC-1200 and Morse. Turn on Settings \> DMR & 
 <tr><td align="center" valign="top" width="220"><img src="guide/hunt.png" width="200" alt="HUNT, waiting."><br><sub>HUNT, waiting.</sub></td></tr>
 </table>
 
-Finds a nearby transmitter: it sweeps VHF and UHF and shows the strongest. <kbd>OK</kbd>: listen there; the radio then finds the signal's mode (DMR, P25, NXDN, YSF, M17 or D-STAR) from frames it can decode, or stays on FM. <kbd>&#35;</kbd>: fox mode (one frequency, strength only). It keeps the six strongest signals it found: <kbd>1</kbd>-<kbd>6</kbd> listens there, <kbd>&#42;</kbd> clears the list. <kbd>0</kbd>: the attenuator, for a transmitter close by.
+Finds a nearby transmitter: it sweeps VHF and UHF and shows the strongest. <kbd>OK</kbd>: listen there; the radio then finds the signal's mode (DMR, P25, NXDN, YSF, M17 or D-STAR) from frames it can decode, or stays on FM. <kbd>&#35;</kbd>: fox mode (one frequency, strength only). It keeps the six strongest signals it found: <kbd>1</kbd>-<kbd>6</kbd> listens there, <kbd>&#42;</kbd> clears the list. <kbd>0</kbd>: the attenuator, for a transmitter close by. In fox mode, <kbd>1</kbd> turns the Geiger on: clicks that speed up as the signal rises, from about one a second near -115 dBm, in place of analog voice. It stops when you leave fox mode or HUNT, and is silent while you transmit or a digital call comes in. It starts off.
 
 ### GAMES
 
@@ -520,7 +520,7 @@ A few small games.
 - **Send a waypoint**: on its card, <kbd>1</kbd> writes its name and coordinates in TEXT; <kbd>OK</kbd> there sends them on the side in use, on FM to WaveX radios on the frequency, on DMR to the talk group or ID of the channel. Nothing goes out before that <kbd>OK</kbd>.
 - **Freq counter** (experimental): finds a strong transmitter nearby; <kbd>OK</kbd> tunes to it.
 - **VOR ident**: the VORs nearest you with distance and bearing; <kbd>OK</kbd> tunes one and checks its Morse identifier, with your radial worked out from the GPS; <kbd>&#35;</kbd> sends the compass there. Without a GPS position: tune a VOR (108-118 MHz) and its identifier shows.
-- **Find channel**, **Reference** (phonetic alphabet, Q codes, band plans, tones), **Flashlight** (<kbd>P1</kbd> and <kbd>P2</kbd> change white, red, green, amber and blue; any other key ends it). The colour stays until the radio is off, and the APRS+ themes do not change it.
+- **Find channel**, **Reference** (phonetic alphabet, Q codes, band plans, tones), **Flashlight** (<kbd>P1</kbd> and <kbd>P2</kbd> change white, red, green, amber and blue; any other key ends it; in Blackout it is dim red). The colour stays until the radio is off, and the APRS+ themes do not change it.
 - **Save VFO**: the VFO frequency into Memories ("In Memories as ch N").
 - **Clone to radio**: this radio's settings and channels to another WaveX DM-32 over a radio-to-radio cable.
 - **Radio check**: what the radio's chips report, for a bug report. WIRES-X, Reflectors and DMR check are in DIGITAL. **DMR check**: what the DMR modem received and sent, for a DMR bug report (a photo of it tells a lot). **About WaveX**.
@@ -539,7 +539,7 @@ A few small games.
 
 Satellites, signals, position, grid, altitude and speed. Settings \> Scan & more \> GPS turns the GPS on or off. After the satellites and the compass, a third page, **Sun**: today's sunrise and sunset in your local time, the light left (at night, the time to sunrise) and how long the day is. It needs the date and a position; with no fix it uses the last one.
 
-- <kbd>Up</kbd> / <kbd>Down</kbd>: the satellite page or the compass.
+- <kbd>Up</kbd> / <kbd>Down</kbd>: the satellites, the compass or the sun.
 - <kbd>OK</kbd>: units. <kbd>&#35;</kbd>: the position format: decimal degrees, degrees and minutes, UTM, or MGRS (WGS84). Settings \> Scan & more \> **Coordinates** is the same choice. Every screen that shows coordinates uses it: this page, the compass, waypoints, the APRS station card, My beacon and the MY POSITION text. Beyond 84 N or 80 S the radio stays on latitude and longitude. With no fix the position is `--`.
 - Compass: <kbd>&#35;</kbd> north up, <kbd>0</kbd> true or magnetic, <kbd>&#42;</kbd> ends GO TO.
 - GO TO: <kbd>1</kbd> opens the waypoint's card, <kbd>2</kbd> the list of waypoints; <kbd>Back</kbd> is GO TO again.

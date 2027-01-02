@@ -18,6 +18,7 @@
 #include "rf.h"
 #include "route.h"
 #include "settings.h"
+#include "blackout.h"
 #include "ui.h"
 #include "net.h"
 #include "port.h"
@@ -178,13 +179,13 @@ void net_key(int k)
 // ---- Flashlight: full light; P1 / P2 pick white, red, green, amber or blue; any other key ends it ----
 static uint8_t light_col;		// 0 white, 1 red, 2 green, 3 amber, 4 blue; kept until the radio is off
 #define N_LIGHT 5			// white, red, green, then the other APRS+ night colours (amber, blue)
-void light_step(int d) { light_col = (uint8_t)((light_col + d + N_LIGHT) % N_LIGHT); }
+void light_step(int d) { if (blackout_on()) return; light_col = (uint8_t)((light_col + d + N_LIGHT) % N_LIGHT); }
 void light_draw(void)
 {
 	static const color_t c[] = { RGB(255, 255, 255), RGB(255, 0, 0), RGB(0, 255, 0), RGB(255, 191, 0), RGB(0, 0, 255) };
 	uint8_t mode = gfx_out_mode;
 	gfx_out_mode = 0;		// the APRS+ themes would recolour and darken the light
-	gfx_clear(c[light_col]);
+	gfx_clear(blackout_on() ? RGB(160, 0, 0) : c[light_col]);	// (Blackout: red only, and backlight_full keeps its minimum light)
 	gfx_out_mode = mode;
 	backlight_full();
 }

@@ -37,7 +37,7 @@ void rf_poll(int sq)
 	rf.carrier = (uint8_t)want; rf.open = (uint8_t)(want && (!sim_rtone || rf.am || monitor));
 	rf.rssi_raw = (uint16_t)((rf.dbm + 160) * 2);
 }
-void rf_mute(int m) {}
+int sim_muted; void rf_mute(int m) { sim_muted = m; }	// tests ("mute")
 void rf_peek_mute(int on) { (void)on; }
 int rf_level(void) { return fake(at); }
 void rf_quick_tune(uint32_t hz) { at = hz; }

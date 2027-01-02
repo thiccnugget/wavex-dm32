@@ -301,6 +301,7 @@ int main(int argc, char **argv)
 			}
 			if (!strcmp(t, "fmtx")) { extern int sim_fm_keys; printf("%d|", sim_fm_keys); sim_fm_keys = 0; continue; }
 			if (!strcmp(t, "autotx")) { extern int sim_dmr_keys, sim_dmr_pos; printf("%d/%d|", sim_dmr_keys, sim_dmr_pos); sim_dmr_keys = sim_dmr_pos = 0; continue; }
+			if (!strcmp(t, "mute")) { extern int sim_muted; printf("%d|", sim_muted); continue; }	// tests: the receiver's sound held off (1)
 			if (!strcmp(t, "txst")) { printf("%d|", rv.tx); continue; }	// 1.5: tests: transmitting (1) or not
 			if (!strncmp(t, "vox:", 4)) {	// 1.5: tests: the mic level VOX reads (ADC channel 1), vox:<level>:<ms>, 10 ms ticks
 				extern int sim_mic_adc; sim_mic_adc = atoi(t + 4); const char *c = strchr(t + 4, ':');

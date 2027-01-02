@@ -1110,7 +1110,7 @@ void ui_tick_live(uint32_t ms)
 		if (ui_is_app(A_SCOPE)) scope_app_refresh();
 		if (ui_is_app(A_HUNT)) hunt_refresh();
 	}
-	if (ui_is_app(A_HUNT)) geiger_tick(ms);
+	if (ui_is_app(A_HUNT)) geiger_tick(ms); else geiger_stop();	// (HUNT left by a key's job or a call: the sound comes back)
 }
 
 static void text_alerts_tick(void)
