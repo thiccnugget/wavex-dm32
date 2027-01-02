@@ -124,13 +124,13 @@ double geo_sun_alt(double jd, double lat, double lon)
 static double half_turn(double a) { return m_fmod(a + M_PI_D, 2 * M_PI_D) - M_PI_D; }
 int geo_sun_times(double noon, double lat, double lon, double *rise, double *set)
 {
-	double ha, dec, top = noon;
+	double ha, dec, top = noon, sl = m_sin(lat * RAD), cl = m_cos(lat * RAD);
 	for (int i = 0; i < 2; i++) { sun_at(top, lon, &ha); top -= half_turn(ha) / (2 * M_PI_D); }
 	for (int s = -1; s <= 1; s += 2) {
 		double t = top;
 		for (int i = 0; i < 3; i++) {
 			dec = sun_at(t, lon, &ha);
-			double c = (-0.014538 - m_sin(lat * RAD) * m_sin(dec)) / (m_cos(lat * RAD) * m_cos(dec));	// sin(-0.833)
+			double c = (-0.014538 - sl * m_sin(dec)) / (cl * m_cos(dec));	// sin(-0.833)
 			if (c <= -1) return 1;
 			if (c >= 1) return -1;
 			t += half_turn(s * (M_PI_D / 2 - m_asin(c)) - ha) / (2 * M_PI_D);
