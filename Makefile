@@ -101,9 +101,9 @@ test: sim
 	./build/ysf_dgid_test
 	gcc -O2 -Wall -Wextra -Wno-unused-parameter -Isrc -o build/gps_test tests/gps_test.c src/gps.c
 	./build/gps_test
+	sh tests/sun_page_test.sh
 	gcc -O2 -Wall -Wextra -Isrc -o build/geo_test tests/geo_test.c src/geo.c -lm
 	./build/geo_test
-	sh tests/sun_page_test.sh
 	gcc -O2 -Wall -Wextra -Isrc -o build/dstar_gw_test tests/dstar_gw_test.c src/dstar.c src/fsk4.c -lm
 	./build/dstar_gw_test
 	gcc -O2 -Wall -Wextra -Isrc -o build/led_test tests/led_test.c src/led.c
